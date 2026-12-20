@@ -8,13 +8,13 @@
     "views": [
       {
         "id": "approval",
-        "label": "Plan approval",
+        "label": "Approval",
         "focus": [
           "plan",
           "approvalgate",
           "assign"
         ],
-        "note": "The owner approves scope, checks and model choices before implementation unless automatic start is authorized."
+        "note": "Start each task at the lowest approved step. With adaptive routing, explain any higher start in the plan."
       },
       {
         "id": "repair",
@@ -25,7 +25,7 @@
           "remedy",
           "correct"
         ],
-        "note": "The manager names the failed criterion. The same worker gets one correction at this step, followed by independent verification."
+        "note": "Send a precise fix to the same worker. A second fix at this step requires verified progress and a different remaining issue."
       },
       {
         "id": "handoff",
@@ -38,7 +38,18 @@
           "verify",
           "blocked"
         ],
-        "note": "Wait for the writer to stop. Pass the evidence and partial work to a fresh worker on the next approved step."
+        "note": "If a defect repeats, stop the writer and pass a short brief to a fresh worker on the next approved step. Keep task totals."
+      },
+      {
+        "id": "retry",
+        "label": "Retry",
+        "focus": [
+          "implement",
+          "verify",
+          "review",
+          "blocked"
+        ],
+        "note": "Inspect partial work. Retry a transient interruption at the same step up to three times per task. Stop for missing access."
       }
     ],
     "legend": {
@@ -100,7 +111,7 @@
       "col": 0,
       "type": "backend",
       "label": "Plan from brief",
-      "sublabel": "Tasks and checks",
+      "sublabel": "Small testable tasks",
       "width": 154
     },
     {
@@ -118,7 +129,7 @@
       "col": 1,
       "type": "backend",
       "label": "Assign task",
-      "sublabel": "Fresh worker",
+      "sublabel": "Clean context",
       "width": 154
     },
     {
@@ -154,7 +165,7 @@
       "col": 2,
       "type": "messagebus",
       "label": "Fix the issue",
-      "sublabel": "Same worker once",
+      "sublabel": "Same worker",
       "width": 170
     },
     {
@@ -163,7 +174,7 @@
       "col": 2,
       "type": "backend",
       "label": "Choose next step",
-      "sublabel": "Correct or escalate",
+      "sublabel": "Check progress",
       "width": 162
     },
     {
@@ -258,26 +269,26 @@
   "cards": [
     {
       "dot": "cyan",
-      "title": "Default worker order",
+      "title": "Lowest first",
       "items": [
-        "Sol High \u2192 Astra High \u2192 Astra Extra High",
-        "The owner can change this order."
+        "Terra \u2192 Sol \u2192 Astra \u2192 Astra Extra High",
+        "Adaptive starts are opt-in."
       ]
     },
     {
       "dot": "amber",
-      "title": "When a check fails",
+      "title": "Correction limits",
       "items": [
-        "One correction per model setting.",
-        "Escalate sooner if the worker is stuck."
+        "Up to two per step, three per task.",
+        "Escalate if the same defect remains."
       ]
     },
     {
       "dot": "emerald",
-      "title": "Before acceptance",
+      "title": "Interruption retries",
       "items": [
-        "Require evidence for every criterion.",
-        "Verify dependent changes together."
+        "Inspect partial work first.",
+        "Three per task. Keep the same model."
       ]
     }
   ]

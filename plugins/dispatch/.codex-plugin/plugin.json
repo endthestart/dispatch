@@ -1,6 +1,6 @@
 {
   "name": "dispatch",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Run a Codex project with an owner, a manager and delegated workers.",
   "hooks": "./hooks/hooks.json",
   "interface": {
@@ -11,7 +11,8 @@
     "category": "Productivity",
     "brandColor": "#146C64",
     "defaultPrompt": [
-      "Dispatch on. Use Dispatch Manager to plan this project and delegate work to subagents.",
+      "Dispatch on. Use Dispatch Manager. Delegate to Terra High first, then Sol High, Astra High and Astra Extra High if needed.",
+      "Dispatch on. Use adaptive routing with Terra High, Sol High, Astra High and Astra Extra High. Explain higher starts in the plan.",
       "Use Dispatch Manager to review the current changes with a read-only subagent."
     ]
   },

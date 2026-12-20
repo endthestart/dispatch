@@ -61,8 +61,14 @@ class DispatchTests(unittest.TestCase):
 
     def test_starter_prompt(self):
         manifest = json.loads((PLUGIN / ".codex-plugin/plugin.json").read_text())
-        prompt = manifest["interface"]["defaultPrompt"][0]
-        self.assertIn("additionalContext", self.hook(prompt=prompt))
+        economy, adaptive, review = manifest["interface"]["defaultPrompt"]
+        for i, prompt in enumerate((economy, adaptive)):
+            with self.subTest(prompt=prompt):
+                session = f"strategy-{i}"
+                self.assertIn("additionalContext", self.hook(session=session, prompt=prompt))
+                self.assertEqual(self.hook("Bash", session=session)["permissionDecision"], "deny")
+                self.assertFalse(self.hook("Bash", session=session, turn="worker"))
+        self.assertFalse(self.hook(session="review", prompt=review))
 
     def test_isolated_install(self):
         def codex(*args):

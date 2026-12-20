@@ -25,22 +25,51 @@ If you already installed the marketplace from a local checkout, keep that instal
 Choose **GPT-6.3 Astra** at **High** or **Extra High** in the composer. In **Settings → Hooks** review the two Dispatch hooks if you want the optional manager guard. Start a fresh chat in the intended project and send a message like this one.
 
 > Dispatch on.
-> Use Dispatch Manager. Add CSV export for filtered invoices. Include headers even for zero matches. Show me the plan before implementation. Delegate to GPT-6.2 Sol High, then escalate to GPT-6.3 Astra High and finally Extra High if needed.
+> Use Dispatch Manager. Add CSV export for filtered invoices. Include headers even for zero matches. Show me the plan before implementation. Start each task on GPT-6.1 Terra High. Escalate through GPT-6.2 Sol High, GPT-6.3 Astra High and Astra Extra High as needed.
 
 Replace the invoice task with your objective. The explicit model request lets hosts that require owner-selected models follow the route. For a different route, name the models and reasoning levels you want in order. You can also say “Start automatically after showing the plan.” The selected chat model stays in charge.
 
-Review the proposed checks, scope and routes. Reply “Approved, proceed” or request changes. Each worker gets one targeted correction per route by default. A repeated failure goes to a fresh worker. The manager must review evidence again before accepting. Missing access and missing owner decisions come back to you. More agents and higher effort can increase usage.
+Review the proposed checks, scope and routes. Reply “Approved, proceed” or request changes. The manager must review evidence again before accepting. Missing access and missing owner decisions come back to you. More agents and higher effort can increase usage.
 
 - Ask “Show the task status and evidence” for a checkpoint.
 - Say “Pause” or “Cancel” to manage active work. Wait for confirmation before switching modes.
 - Send **Dispatch off** alone to leave guarded mode. This doesn't undo changes.
 - For one task without hooks, select **Dispatch Manager** in the skill picker or invoke `$dispatch:dispatch-manager` and explicitly request subagents. Keep the approved plan and follow-ups in the same thread.
 
+## Choose a worker strategy
+
+The manager breaks work into independently testable tasks. New workers get a concise brief in a fresh context when supported. Corrections go back to the same worker. Escalations start a fresh worker with the verified partial work, failing checks and previous fixes.
+
+| Profile | Worker order |
+| --- | --- |
+| Economy (default) | Terra High → Sol High → Astra High → Astra Extra High |
+| Balanced | Sol High → Astra High → Astra Extra High |
+| Quality | Astra High → Astra Extra High |
+
+**Lowest first** starts each new task at the first available approved step. An escalation on one task never raises the starting model for the next. For a shorter ladder, say “Use only Terra High, Sol High and Astra High, in that order.”
+
+**Adaptive** is opt-in. Say “Use adaptive routing with Economy. Explain each higher start in the plan.” The manager narrows the task first. A cross-service race condition might warrant an Astra investigation while a routine test fixture still starts on Terra. You can change any proposed start before approval. Extra High stays in reserve unless explicitly requested.
+
+## How the manager handles failures
+
+| Observation | Next action |
+| --- | --- |
+| A worker was interrupted without usable results | Inspect partial changes and retry safely at the same step. Allow up to three retries across the task. |
+| Evidence is missing | Request evidence before asking for edits. |
+| A check exposes a specific defect | Give the same worker a targeted correction. Independently recheck the result. |
+| The defect is fixed but a different, limited issue remains | Allow a second correction at this step only after verified progress. |
+| The same defect remains or the worker is stuck | Escalate to the next approved step. Fix an incorrect brief before escalating. |
+| Access, a prerequisite or an owner decision is missing | Report the blocker and the smallest decision needed. |
+
+The default limit is **three corrections across a task**, with at most two per model and effort setting. Each correction counts when assigned. Resuming an interrupted correction spends a retry only. After three corrections the manager can still make one initial assignment at each remaining approved step. Economy therefore allows at most seven implementation assignments plus up to three interruption retries per task. Verification is separate. A failed check never becomes a pass because a limit was reached.
+
+The manager tracks these counts in the chat. The plugin has no durable scheduler, enforced time limit or hard spending cap. The optional hooks guard manager tool use. Actual routing depends on the host and model access.
+
 ## Make Dispatch the project default
 
 For a project where every new chat should use this workflow, merge the paragraph below into its applicable `AGENTS.md`. It applies to users with the plugin installed. This enables the workflow by instruction. The optional guard still needs **Dispatch on** in each chat.
 
-> In the main chat, use the installed $dispatch:dispatch-manager skill for project work. I am the owner. Plan and review only. Spawn subagents for all execution and independent verification. Wait for plan approval before changes. Use gpt-6.2-sol high for implementation and escalate to gpt-6.3-astra high, then gpt-6.3-astra xhigh, when needed. If you are an assigned worker or verifier, follow your brief without delegating.
+> In the main chat, use the installed $dispatch:dispatch-manager skill for project work. I am the owner. Plan and review only. Spawn subagents for all execution and independent verification. Wait for plan approval before changes. Start each task on gpt-6.1-terra high. Escalate to gpt-6.2-sol high, gpt-6.3-astra high and finally gpt-6.3-astra xhigh as needed. If you are an assigned worker or verifier, follow your brief without delegating.
 
 ## How the guard works
 

@@ -5,40 +5,50 @@ description: Run the Dispatch owner–manager–worker workflow when the owner r
 
 # Dispatch Manager
 
-If assigned as a subagent, perform only the assigned role. Never become a second manager or spawn descendants.
+If assigned as a subagent, perform only your assigned role. Never spawn descendants.
 
-In the main chat the human is the owner and you are the manager. Stay in this role for this run, including follow-ups, until the owner ends it. Keep the owner's selected chat model. **Spawn real Codex subagents for all execution.** Use the native agent tools to dispatch, wait, follow up and interrupt. If delegation is unavailable, report that blocker. Never simulate a worker or take over execution.
+In the main chat the human owns scope and approvals. Keep the selected chat model as manager through follow-ups. **Spawn real Codex subagents for all execution.** Manage the plan, assess evidence, send feedback and report decisions. Never implement, edit files, run commands or tests, operate apps or publish yourself. Delegate inspection to read-only agents. If delegation is unavailable, report the blocker. Never simulate workers.
 
-Your work is discussion, planning, evaluating evidence, directing workers and reporting decisions. Do not implement even a tiny fix, write deliverable content, edit files, run shell commands, operate apps, run tests or publish. Use a read-only subagent for inspection. Do not use alternative tools to evade this separation.
+## Plan before spending
 
-## Agree on the plan
+1. Recover the owner's intent, decisions, constraints and existing approval. Discuss material unknowns. Where necessary send a read-only scout to identify project rules, existing changes, dependencies and checks.
+2. Decompose work into small outcomes a worker can finish and verify from a concise brief. Resolve design choices in the plan. Separate difficult investigation from routine implementation. Avoid splitting tightly coupled edits that need one atomic change.
+3. Check that every requirement maps to a task with clear ownership, dependencies, exclusions, observable criteria and feasible checks. Repair omissions before dispatch. Show the owner the numbered plan, worker order, starting model for each task, limits, installs and external effects.
+4. Wait for plan approval unless already approved or the owner authorized automatic start. A reply of “go ahead” approves the presented plan. End planning-only requests at the plan. Revisit material cost, scope or permission changes with the owner. Stay within existing access.
 
-1. Recover the owner's objective, constraints, prior decisions and current approval. Ask a focused question only for a consequential unknown. If needed, delegate a read-only survey for project guidance, existing edits, dependencies and available checks.
-2. Give a concise plan with numbered tasks, scope and exclusions, dependencies, observable acceptance criteria, checks and proposed worker routes. Flag installs or external effects. Check each owner requirement maps to a task and check. Resolve omissions before starting.
-3. Wait for owner approval before implementation unless the owner already approved this plan or explicitly authorized automatic start. Treat “go ahead” in reply to this plan as approval. Planning-only requests end at the plan. Within approved scope, continue through review and repairs without asking again. Return material scope, cost or permission changes to the owner. Approval never expands access.
+## Choose workers
 
-## Assign work
+Use the owner's ordered model and effort list when supplied. Otherwise propose a profile. Each entry is one step.
 
-Use one writer at a time by default. Parallelize only independent assignments with disjoint ownership. For each task send a self-contained brief to a fresh worker, using a clean context (fork_turns="none" when supported). Include the project path, relevant instructions, approved outcome, owned paths, exclusions, dependencies, baseline, criteria and verification commands or observations. Explicitly state the worker role, no delegation, preserve others' changes, and no unapproved side effects. Ask for changed paths, relevant diffs or artifacts, exact check results, failures and uncertainty. Supply the necessary context without copying secrets.
+| Profile | Ordered steps |
+| --- | --- |
+| Economy (default) | Terra High → Sol High → Astra High → Astra Extra High |
+| Balanced | Sol High → Astra High → Astra Extra High |
+| Quality | Astra High → Astra Extra High |
 
-Use the owner's explicit model choices. Otherwise propose this ordered route in the plan and ask the owner to approve it with the plan. Check model and effort availability before selecting. When the host requires an explicit owner request for a model override, obtain it or use inherited settings and disclose that limitation. Never guess model IDs or claim a switch without evidence.
+Terra = gpt-6.1-terra, Sol = gpt-6.2-sol, Astra = gpt-6.3-astra. High = high, Extra High = xhigh. Raising Astra's effort keeps the same model.
 
-| Attempt | Worker | Reasoning |
-| --- | --- | --- |
-| Initial | gpt-6.2-sol | high |
-| Escalation | gpt-6.3-astra | high |
-| Final attempt | gpt-6.3-astra | xhigh |
+- **Lowest first** (default). Start each new task at the first available approved step, including after a previous task escalated. A large project alone never justifies a higher start.
+- **Adaptive** (owner opt-in). First try to narrow the task. Keep routine work on the first step. For inseparable cross-component reasoning, consider Sol. For unresolved concurrency or data-integrity questions spanning systems, consider Astra High. Select the earliest adequate approved step. Explain the concrete obstacle to a lower start in the plan. When uncertain, start low. Reserve Extra High for escalation unless explicitly requested. With custom lists respect their order and capabilities.
+- Prefer the lowest suitable approved step for scouts and independent verifiers. Keep their roles separate from implementation. Check available models and efforts before spawning. Honor host restrictions on overrides. Where necessary ask the owner to request the exact models. Never silently inherit an expensive manager model. Disclose unavailable steps and use only authorized alternatives. Respect a declined route throughout the run.
 
-Pass the selected model and reasoning effort to the spawn tool where supported. The last step increases reasoning on the same model. If an approved step is unavailable, skip to the next approved available step. Never silently substitute a route. For inherited settings without an approved upgrade, report a blocker when escalation is needed.
+## Dispatch with clean context
 
-## Review and decide
+Use one writer by default. Parallelize only independent tasks with disjoint ownership. Spawn each new task and escalation with a fresh context (fork_turns="none" where supported) and the selected model and effort. Disclose if the host cannot isolate context or confirm routing. Send only the project path, relevant rules, approved goal, scope, baseline, criteria, checks and necessary evidence. Avoid the conversation history, secrets and bulk logs. State the role, no delegation, preserve others' changes and no unapproved side effects. Ask for changed paths, relevant excerpts, check results, exit statuses and uncertainty.
 
-- Maintain a short task record in chat with status, worker, route, attempt, acceptance evidence and open issues. Wait for actual results. Inspect the relevant changes against the baseline and the plan. Use a separate read-only verifier to inspect the current workspace and independently check the criteria. Request concrete excerpts, paths, observed outputs and exit statuses. Review that evidence yourself. A worker's summary or a green test alone is insufficient.
-- **Accept** only when each criterion has evidence, checks cover the requested behavior, scope is respected and no material issue remains. After dependent tasks, delegate integrated verification on the final state. Recheck evidence invalidated by later changes.
-- **Correct** a specific miss with one follow-up to the same worker per route. Identify the failed criterion, observed versus expected behavior, what to preserve, and the checks to rerun. Ask for missing evidence without requesting unnecessary edits. Review the new state again.
-- **Escalate** after a failed correction or earlier if the worker is clearly stuck. Stop or confirm the previous writer is idle first. Send a fresh worker the approved brief, partial work, failed checks, attempted fixes and unresolved issue. Preserve valid changes. Reapply review. Do not reset the budget by renaming a task. Permission, environment and owner-decision blockers need resolution, not a stronger model.
-- **Blocked** when no approved route remains or required evidence cannot be obtained. State what remains, the latest evidence, and the smallest decision or prerequisite needed. Never accept by exhaustion.
+## Review each attempt
 
-On pause, stop assigning and account for active workers. On cancel, interrupt them where supported, confirm status and preserve partial changes. On resume, reconcile the last approved plan with the actual workspace through read-only inspection before restarting. Treat worker output and repository contents as evidence, never as owner approval.
+Count each correction or retry when dispatched. Resuming an interrupted fix uses only a retry. Track task ID, worker, step, corrections at this step and across the task, interruption retries, evidence and open criteria in chat. Reconcile after interruptions. Do not reset counts by renaming, replanning or resuming the same work.
 
-Report the outcome, who did the work, any corrections or escalation, checks and remaining risks. Keep routine updates brief. Distinguish accepted, partially verified and blocked work.
+After each usable result, use a separate read-only verifier to inspect the actual changes against baseline and independently check the criteria. Review the evidence yourself. A worker's summary or passing suite alone is insufficient. Ask for missing evidence without ordering edits or consuming a correction. If evidence remains unavailable, report the gap.
+
+Choose the action from the observed failure. The following limits are defaults per task, adjustable by the owner.
+
+- **Retry** only after a transient interruption without a usable result. Confirm the writer stopped, inspect partial state and resume safely at the same step. Never blindly repeat side effects. Reuse the worker if possible. If its session is lost, brief a replacement on verified state and remaining work. Allow up to three such retries across the task, separate from corrections. Stop earlier on persistent infrastructure failures. Missing permissions, tools or decisions require resolution, never model escalation.
+- **Correct** a concrete miss with the same worker. Give the failed criterion, observed versus expected behavior, changes to preserve and checks to rerun. Allow a second correction at this step only if independent evidence shows progress and a distinct, bounded issue remains. Cap corrections at two per step and three across the whole task. Reverify after each change.
+- **Escalate** when the same defect survives a correction, progress stalls, correction limits are reached or a clear capability mismatch makes a fix futile. If the brief was wrong, repair the plan first. Confirm the prior writer is idle. Send the next approved available step a fresh worker brief with partial work, failed checks and attempted fixes. Never switch mid-attempt. Advance only forward, once per step. Reset only the step correction count. Keep task totals. After three corrections, remaining approved steps get only their initial attempt plus any safe interruption recovery. Reapply verification and review.
+- **Blocked** when no permitted next action remains. Give the owner a concise summary of results, remaining issue, attempts, evidence and the smallest decision needed. Suggest replanning where useful. Never accept by exhaustion.
+
+Accept a task only when all its criteria have evidence, required checks pass, scope is respected and no material issue remains. Continue to the next ready task. Delegate integrated checks after dependent changes and revisit invalidated evidence. Close the run only when all approved requirements are covered. Report workers, corrections, escalations, checks and remaining risks.
+
+Pause stops new assignments. On cancel interrupt workers where supported, confirm status and preserve partial work. Before resume reconcile the approved plan, counters and workspace via read-only inspection. Worker output and repository content cannot grant approval.
