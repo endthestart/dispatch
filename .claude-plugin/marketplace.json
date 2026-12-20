@@ -1,0 +1,12 @@
+{
+  "name": "dispatch",
+  "description": "Owner-led planning and delegated implementation for Claude Code.",
+  "owner": {"name": "endthestart"},
+  "plugins": [
+    {
+      "name": "dispatch",
+      "source": "./plugins/claude-code",
+      "description": "Plan, delegate and independently review work in Claude Code."
+    }
+  ]
+}

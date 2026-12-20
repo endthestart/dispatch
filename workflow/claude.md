@@ -1,0 +1,3 @@
+Use Claude Code's Agent tool with the exact installed subagent names. Propose dispatch:haiku → dispatch:sonnet → dispatch:opus for Economy. Balanced starts on Sonnet. Quality starts on Opus. Honor the owner's approved subset, host model constraints and model aliases. Use dispatch:verifier for independent inspection. Never request an unapproved model override.
+
+Save the returned agent ID. For a correction, resume that worker via SendMessage or the host's resume mechanism. New tasks, escalations and verification require new Agent calls. If a session is lost, disclose it and send a fresh same-step worker the verified state. If you cannot observe a result, wait or report the blocker. Never invoke another CLI.

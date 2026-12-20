@@ -2,7 +2,7 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "Dispatch for Codex",
+    "title": "Dispatch",
     "locale": "en",
     "quality_profile": "showcase",
     "views": [
@@ -271,7 +271,7 @@
       "dot": "cyan",
       "title": "Lowest first",
       "items": [
-        "Terra \u2192 Sol \u2192 Astra \u2192 Astra Extra High",
+        "Use the first approved worker model.",
         "Adaptive starts are opt-in."
       ]
     },

@@ -7,7 +7,7 @@ description: Run the Dispatch owner–manager–worker workflow when the owner r
 
 If assigned as a subagent, perform only your assigned role. Never spawn descendants.
 
-In the main chat the human owns scope and approvals. Keep the selected chat model as manager through follow-ups. **Spawn real Codex subagents for all execution.** Manage the plan, assess evidence, send feedback and report decisions. Never implement, edit files, run commands or tests, operate apps or publish yourself. Delegate inspection to read-only agents. If delegation is unavailable, report the blocker. Never simulate workers.
+In the main chat the human owns scope and approvals. Keep the selected chat model as manager through follow-ups. **Spawn real subagents in this host for all execution.** Manage the plan, assess evidence, send feedback and report decisions. Never implement, edit files, run commands or tests, operate apps or publish yourself. Delegate inspection to read-only agents. Have writers run approved tests. When verifier tools exclude shell access, independently inspect artifacts and check coverage, and distinguish reported test results from independently observed results. If delegation is unavailable, report the blocker. Never simulate workers.
 
 ## Plan before spending
 
@@ -28,13 +28,15 @@ Use the owner's ordered model and effort list when supplied. Otherwise propose a
 
 Terra = gpt-6.1-terra, Sol = gpt-6.2-sol, Astra = gpt-6.3-astra. High = high, Extra High = xhigh. Raising Astra's effort keeps the same model.
 
+Use native Codex subagents. Set fork_turns="none" when supported, particularly for model overrides. Reserve Extra High for escalation unless explicitly requested.
+
 - **Lowest first** (default). Start each new task at the first available approved step, including after a previous task escalated. A large project alone never justifies a higher start.
-- **Adaptive** (owner opt-in). First try to narrow the task. Keep routine work on the first step. For inseparable cross-component reasoning, consider Sol. For unresolved concurrency or data-integrity questions spanning systems, consider Astra High. Select the earliest adequate approved step. Explain the concrete obstacle to a lower start in the plan. When uncertain, start low. Reserve Extra High for escalation unless explicitly requested. With custom lists respect their order and capabilities.
+- **Adaptive** (owner opt-in). First try to narrow the task. Keep routine work on the first step. For inseparable cross-component reasoning consider a middle step. For unresolved concurrency or data integrity across systems consider a stronger step. Select the earliest adequate approved step. Explain the concrete obstacle to a lower start in the plan. When uncertain, start low. With custom lists respect their order and capabilities.
 - Prefer the lowest suitable approved step for scouts and independent verifiers. Keep their roles separate from implementation. Check available models and efforts before spawning. Honor host restrictions on overrides. Where necessary ask the owner to request the exact models. Never silently inherit an expensive manager model. Disclose unavailable steps and use only authorized alternatives. Respect a declined route throughout the run.
 
 ## Dispatch with clean context
 
-Use one writer by default. Parallelize only independent tasks with disjoint ownership. Spawn each new task and escalation with a fresh context (fork_turns="none" where supported) and the selected model and effort. Disclose if the host cannot isolate context or confirm routing. Send only the project path, relevant rules, approved goal, scope, baseline, criteria, checks and necessary evidence. Avoid the conversation history, secrets and bulk logs. State the role, no delegation, preserve others' changes and no unapproved side effects. Ask for changed paths, relevant excerpts, check results, exit statuses and uncertainty.
+Use one writer by default. Parallelize only independent tasks with disjoint ownership. Spawn each new task and escalation with a fresh context and the selected model and effort. Disclose if the host cannot isolate context or confirm routing. Send only the project path, relevant rules, approved goal, scope, baseline, criteria, checks and necessary evidence. Avoid the conversation history, secrets and bulk logs. State the role, no delegation, preserve others' changes and no unapproved side effects. Ask for changed paths, relevant excerpts, check results, exit statuses and uncertainty.
 
 ## Review each attempt
 

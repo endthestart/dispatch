@@ -1,0 +1,4 @@
+---
+name: dispatch-manager
+description: Run the Dispatch owner–manager–worker workflow when the owner requests Dispatch mode or manager-only delegation. Plan, delegate to Codex subagents, review evidence, request fixes and escalate. Exclude ordinary coding requests and worker assignments.
+---

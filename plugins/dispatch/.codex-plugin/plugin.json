@@ -1,6 +1,6 @@
 {
   "name": "dispatch",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Run a Codex project with an owner, a manager and delegated workers.",
   "hooks": "./hooks/hooks.json",
   "interface": {

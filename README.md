@@ -1,46 +1,37 @@
-# Dispatch for Codex
+# Dispatch
 
-Dispatch turns your Codex chat into a project manager. You approve the plan, workers implement it, and a separate verifier checks the result. The manager reviews the evidence, requests corrections and escalates unresolved work to a stronger model.
+Use your coding assistant as a project manager. You approve the plan, workers implement it in clean sessions, and a separate verifier examines the result. The manager reviews the evidence, requests corrections and escalates unresolved work.
+
+## Choose your assistant
+
+| Install | Start | Worker order |
+| --- | --- | --- |
+| [Codex](INSTALL.md#codex) | Dispatch Manager skill or **Dispatch on** with trusted hooks | Terra → Sol → Astra → Astra Extra High |
+| [Claude Code](INSTALL.md#claude-code) | `claude --agent dispatch:manager` | Haiku → Sonnet → Opus |
+| [OpenCode v2](INSTALL.md#opencode-v2) | Select **dispatch** | Model IDs supplied at installation |
+| [Pi](INSTALL.md#pi) | Begin a prompt with **Dispatch on.** | Set `DISPATCH_MODELS` or use the current model |
+
+Each integration runs independently. You need only your chosen assistant and its configured model access. No shared server or other coding CLI is required. The GitHub repository keeps its original name so existing Codex installations keep working.
+
+## Try a task
+
+After starting the manager, give it a goal and a check you can observe.
+
+> Add CSV export for filtered invoices. Always include the header, even with zero matches. Show me the plan, worker choices and tests before implementation.
+
+Review the plan and say “Approved, proceed” or revise the scope. You can ask for status, pause, cancel or request a revised plan. Model access and usage charges follow your assistant's settings.
 
 ![Dispatch workflow showing owner approval, implementation, independent verification, and the manager’s choice to accept, correct, escalate or report a blocker](docs/dispatch.png)
 
 [Download the interactive workflow](https://github.com/endthestart/codex-dispatch/raw/refs/heads/main/docs/dispatch.html) and open it in a browser. Select **Correction** to follow a fix by the same worker or **Escalation** to follow a handoff to a fresh worker. Both paths return to independent verification.
 
-The diagram follows the [manager instructions](plugins/dispatch/skills/dispatch-manager/SKILL.md). Its [Archify source](docs/dispatch.workflow.json) and [viewer license](docs/ARCHIFY-LICENSE.txt) are included.
-
-## Install from GitHub
-
-Use a Codex client with native subagents and a Codex CLI that supports plugins. The optional hooks require Python 3.
-
-```sh
-codex plugin marketplace add endthestart/codex-dispatch
-codex plugin add dispatch@dispatch-local
-codex plugin list --marketplace dispatch-local --json
-```
-
-If you already installed the marketplace from a local checkout, keep that installation. Both sources use the same marketplace name.
-
-## Start a project chat
-
-Choose **GPT-6.3 Astra** at **High** or **Extra High** in the composer. In **Settings → Hooks** review the two Dispatch hooks if you want the optional manager guard. Start a fresh chat in the intended project and send a message like this one.
-
-> Dispatch on.
-> Use Dispatch Manager. Add CSV export for filtered invoices. Include headers even for zero matches. Show me the plan before implementation. Start each task on GPT-6.1 Terra High. Escalate through GPT-6.2 Sol High, GPT-6.3 Astra High and Astra Extra High as needed.
-
-Replace the invoice task with your objective. The explicit model request lets hosts that require owner-selected models follow the route. For a different route, name the models and reasoning levels you want in order. You can also say “Start automatically after showing the plan.” The selected chat model stays in charge.
-
-Review the proposed checks, scope and routes. Reply “Approved, proceed” or request changes. The manager must review evidence again before accepting. Missing access and missing owner decisions come back to you. More agents and higher effort can increase usage.
-
-- Ask “Show the task status and evidence” for a checkpoint.
-- Say “Pause” or “Cancel” to manage active work. Wait for confirmation before switching modes.
-- Send **Dispatch off** alone to leave guarded mode. This doesn't undo changes.
-- For one task without hooks, select **Dispatch Manager** in the skill picker or invoke `$dispatch:dispatch-manager` and explicitly request subagents. Keep the approved plan and follow-ups in the same thread.
+The diagram follows the [manager instructions](workflow/manager.md). Its [Archify source](docs/dispatch.workflow.json) and [viewer license](docs/ARCHIFY-LICENSE.txt) are included.
 
 ## Choose a worker strategy
 
 The manager breaks work into independently testable tasks. New workers get a concise brief in a fresh context when supported. Corrections go back to the same worker. Escalations start a fresh worker with the verified partial work, failing checks and previous fixes.
 
-| Profile | Worker order |
+| Codex profile | Worker order |
 | --- | --- |
 | Economy (default) | Terra High → Sol High → Astra High → Astra Extra High |
 | Balanced | Sol High → Astra High → Astra Extra High |
@@ -61,35 +52,20 @@ The manager breaks work into independently testable tasks. New workers get a con
 | The same defect remains or the worker is stuck | Escalate to the next approved step. Fix an incorrect brief before escalating. |
 | Access, a prerequisite or an owner decision is missing | Report the blocker and the smallest decision needed. |
 
-The default limit is **three corrections across a task**, with at most two per model and effort setting. Each correction counts when assigned. Resuming an interrupted correction spends a retry only. After three corrections the manager can still make one initial assignment at each remaining approved step. Economy therefore allows at most seven implementation assignments plus up to three interruption retries per task. Verification is separate. A failed check never becomes a pass because a limit was reached.
+The default limit is **three corrections across a task**, with at most two per model and effort setting. Each correction counts when assigned. Resuming an interrupted correction spends a retry only. After three corrections the manager can still make one initial assignment at each remaining approved step. Codex Economy therefore allows at most seven implementation assignments plus up to three interruption retries per task. Verification is separate. A failed check never becomes a pass because a limit was reached.
 
-The manager tracks these counts in the chat. The plugin has no durable scheduler, enforced time limit or hard spending cap. The optional hooks guard manager tool use. Actual routing depends on the host and model access.
+The manager tracks these counts in the chat. The plugin has no durable scheduler, enforced time limit or hard spending cap. Each host applies its own tool restrictions. Actual routing depends on the host and model access.
 
-## Make Dispatch the project default
+## Development and tests
 
-For a project where every new chat should use this workflow, merge the paragraph below into its applicable `AGENTS.md`. It applies to users with the plugin installed. This enables the workflow by instruction. The optional guard still needs **Dispatch on** in each chat.
-
-> In the main chat, use the installed $dispatch:dispatch-manager skill for project work. I am the owner. Plan and review only. Spawn subagents for all execution and independent verification. Wait for plan approval before changes. Start each task on gpt-6.1-terra high. Escalate to gpt-6.2-sol high, gpt-6.3-astra high and finally gpt-6.3-astra xhigh as needed. If you are an assigned worker or verifier, follow your brief without delegating.
-
-## How the guard works
-
-The workflow is a skill. The optional Python 3 hooks add a check on supported tool calls. Review [the hook code](plugins/dispatch/hooks/manager.py) before trusting it. Once trusted, the hooks run locally on submitted prompts and matching tool calls. The activation phrase must be the first line by itself or start the message with “Dispatch on.” followed by a space. The prompt hook loads the manager skill on each active turn. It stores only hashed session and turn identifiers under the plugin data directory. Turning the mode off removes that chat's marker.
-
-The tool hook denies Bash and apply_patch on the marked manager turn. It relies on Codex providing distinct turn IDs or agent identifiers for workers. Missing IDs, other tool paths and untrusted hooks can leave the manager governed by instructions alone. Existing sandbox and approval settings still apply. If the client lacks native delegation, the manager should report the blocker. Inspect worker threads in Codex to verify actual routing.
-
-## Local installation and verification
-
-From the directory containing this README, run the following to install on another Mac with a compatible Codex CLI.
+[workflow/manager.md](workflow/manager.md) defines the common behavior. Host routing and role instructions live alongside it. Run `python3 scripts/build.py` after editing them. Commit the generated files too so each integration ships with its own complete prompts. No build step runs during normal use.
 
 ```sh
-codex plugin marketplace add "$PWD"
-codex plugin add dispatch@dispatch-local
-codex plugin list --marketplace dispatch-local --json
+python3 scripts/build.py --check
 python3 -B -m unittest discover -s tests -v
+python3 -B tests/hosts.py claude opencode pi
 ```
 
-The tests create an isolated Codex home, check actual app-server discovery, and exercise the hook protocol with simulated manager and worker turns. They do not send a model request. The [manager instructions](plugins/dispatch/skills/dispatch-manager/SKILL.md) and [native manifest](plugins/dispatch/.codex-plugin/plugin.json) are the sources. Codex loads a cached copy. Reinstall after changes and review updated hooks.
+The unit suite includes a Codex CLI installation and discovery test. The last command accepts one or more installed CLIs. It uses separate temporary homes, dummy credentials and a local scripted model endpoint. Each test installs only that host's files, delegates a file write, resumes the worker for a correction, checks a separate verifier read and starts a fresh worker on a different model. These are integration tests of the tools and session boundaries. They do not measure live model judgment or provider availability.
 
-To remove this copy and its local marketplace, run `codex plugin remove dispatch@dispatch-local` followed by `codex plugin marketplace remove dispatch-local`.
-
-See the official guides for [plugin packaging](https://developers.openai.com/plugins/build/plugins), [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) and [hook review](https://learn.chatgpt.com/docs/hooks).
+Tested on macOS with Codex CLI 0.171.0, Claude Code 2.1.245, OpenCode 2.3.2 and Pi 0.85.0.
