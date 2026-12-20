@@ -1,0 +1,284 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Dispatch for Codex",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "approval",
+        "label": "Plan approval",
+        "focus": [
+          "plan",
+          "approvalgate",
+          "assign"
+        ],
+        "note": "The owner approves scope, checks and model choices before implementation unless automatic start is authorized."
+      },
+      {
+        "id": "repair",
+        "label": "Correction",
+        "focus": [
+          "verify",
+          "review",
+          "remedy",
+          "correct"
+        ],
+        "note": "The manager names the failed criterion. The same worker gets one correction at this step, followed by independent verification."
+      },
+      {
+        "id": "handoff",
+        "label": "Escalation",
+        "focus": [
+          "review",
+          "remedy",
+          "assign",
+          "implement",
+          "verify",
+          "blocked"
+        ],
+        "note": "Wait for the writer to stop. Pass the evidence and partial work to a fresh worker on the next approved step."
+      }
+    ],
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "owner",
+      "label": "Owner"
+    },
+    {
+      "id": "manager",
+      "label": "Manager"
+    },
+    {
+      "id": "worker",
+      "label": "Worker"
+    },
+    {
+      "id": "verifier",
+      "label": "Verifier"
+    }
+  ],
+  "phases": [
+    {
+      "id": "scope",
+      "label": "Plan and authorize",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "execution",
+      "label": "Implement and review",
+      "fromCol": 2,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "result",
+      "label": "Outcome",
+      "fromCol": 5,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "plan",
+    "approvalgate",
+    "assign",
+    "implement",
+    "verify",
+    "review",
+    "accept"
+  ],
+  "nodes": [
+    {
+      "id": "plan",
+      "lane": "manager",
+      "col": 0,
+      "type": "backend",
+      "label": "Plan from brief",
+      "sublabel": "Tasks and checks",
+      "width": 154
+    },
+    {
+      "id": "approvalgate",
+      "lane": "owner",
+      "col": 0,
+      "type": "frontend",
+      "label": "Approve plan",
+      "sublabel": "Scope and models",
+      "width": 154
+    },
+    {
+      "id": "assign",
+      "lane": "manager",
+      "col": 1,
+      "type": "backend",
+      "label": "Assign task",
+      "sublabel": "Fresh worker",
+      "width": 154
+    },
+    {
+      "id": "implement",
+      "lane": "worker",
+      "col": 1,
+      "type": "messagebus",
+      "label": "Implement",
+      "sublabel": "Edit and test",
+      "width": 154
+    },
+    {
+      "id": "verify",
+      "lane": "verifier",
+      "col": 1,
+      "type": "database",
+      "label": "Verify changes",
+      "sublabel": "Read-only checks",
+      "width": 162
+    },
+    {
+      "id": "review",
+      "lane": "manager",
+      "col": 4,
+      "type": "backend",
+      "label": "Review evidence",
+      "sublabel": "Check each criterion",
+      "width": 170
+    },
+    {
+      "id": "correct",
+      "lane": "worker",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Fix the issue",
+      "sublabel": "Same worker once",
+      "width": 170
+    },
+    {
+      "id": "remedy",
+      "lane": "manager",
+      "col": 2,
+      "type": "backend",
+      "label": "Choose next step",
+      "sublabel": "Correct or escalate",
+      "width": 162
+    },
+    {
+      "id": "accept",
+      "lane": "manager",
+      "col": 5,
+      "type": "backend",
+      "label": "Accept task",
+      "sublabel": "Report results",
+      "width": 154
+    },
+    {
+      "id": "blocked",
+      "lane": "owner",
+      "col": 4,
+      "type": "security",
+      "label": "Blocked",
+      "sublabel": "Resolve prerequisite",
+      "width": 170
+    }
+  ],
+  "edges": [
+    {
+      "from": "plan",
+      "to": "approvalgate",
+      "label": "Proposal"
+    },
+    {
+      "from": "approvalgate",
+      "to": "assign",
+      "label": "Approved",
+      "variant": "emphasis"
+    },
+    {
+      "from": "assign",
+      "to": "implement"
+    },
+    {
+      "from": "implement",
+      "to": "verify",
+      "label": "Changes"
+    },
+    {
+      "from": "verify",
+      "to": "review",
+      "label": "Findings",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "bottom"
+    },
+    {
+      "from": "review",
+      "to": "accept",
+      "label": "Pass",
+      "variant": "emphasis"
+    },
+    {
+      "from": "remedy",
+      "to": "correct",
+      "label": "Fixable",
+      "role": "branch"
+    },
+    {
+      "from": "correct",
+      "to": "verify",
+      "label": "Recheck",
+      "role": "return",
+      "variant": "dashed"
+    },
+    {
+      "from": "review",
+      "to": "remedy",
+      "label": "Miss",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "remedy",
+      "to": "assign",
+      "label": "Escalate",
+      "role": "return",
+      "variant": "dashed"
+    },
+    {
+      "from": "review",
+      "to": "blocked",
+      "label": "No route or access",
+      "role": "error",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Default worker order",
+      "items": [
+        "Sol High \u2192 Astra High \u2192 Astra Extra High",
+        "The owner can change this order."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "When a check fails",
+      "items": [
+        "One correction per model setting.",
+        "Escalate sooner if the worker is stuck."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Before acceptance",
+      "items": [
+        "Require evidence for every criterion.",
+        "Verify dependent changes together."
+      ]
+    }
+  ]
+}

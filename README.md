@@ -2,6 +2,12 @@
 
 Dispatch turns your Codex chat into a project manager. You approve the plan, workers implement it, and a separate verifier checks the result. The manager reviews the evidence, requests corrections and escalates unresolved work to a stronger model.
 
+![Dispatch workflow showing owner approval, implementation, independent verification, and the manager’s choice to accept, correct, escalate or report a blocker](docs/dispatch.png)
+
+[Download the interactive workflow](https://github.com/endthestart/codex-dispatch/raw/refs/heads/main/docs/dispatch.html) and open it in a browser. Select **Correction** to follow a fix by the same worker or **Escalation** to follow a handoff to a fresh worker. Both paths return to independent verification.
+
+The diagram follows the [manager instructions](plugins/dispatch/skills/dispatch-manager/SKILL.md). Its [Archify source](docs/dispatch.workflow.json) and [viewer license](docs/ARCHIFY-LICENSE.txt) are included.
+
 ## Install from GitHub
 
 Use a Codex client with native subagents and a Codex CLI that supports plugins. The optional hooks require Python 3.
