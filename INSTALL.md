@@ -7,7 +7,7 @@ Choose just one integration. Each uses its own host and model account.
 Use a Codex client with native subagents and a Codex CLI that supports plugins. The optional hooks require Python 3.
 
 ```sh
-codex plugin marketplace add endthestart/codex-dispatch
+codex plugin marketplace add endthestart/dispatch
 codex plugin add dispatch@dispatch-local
 codex plugin list --marketplace dispatch-local --json
 ```
@@ -51,7 +51,7 @@ See the official guides for [plugin packaging](https://developers.openai.com/plu
 Install the marketplace and plugin, then start a dedicated manager session in your project.
 
 ```sh
-claude plugin marketplace add endthestart/codex-dispatch
+claude plugin marketplace add endthestart/dispatch
 claude plugin install dispatch@dispatch
 claude plugin list
 claude --agent dispatch:manager
@@ -67,12 +67,12 @@ See [Claude Code subagents](https://code.claude.com/docs/en/sub-agents).
 
 ## OpenCode v2
 
-Run these commands from your project. The example assumes a checkout at `~/codex-dispatch`. Use Python 3 for installation only. Substitute model IDs you can access from `opencode models`. Repeat `--model` in order from the initial worker to the last escalation.
+Run these commands from your project. The example assumes a checkout at `~/dispatch`. Use Python 3 for installation only. Substitute model IDs you can access from `opencode models`. Repeat `--model` in order from the initial worker to the last escalation.
 
 ```sh
-git clone https://github.com/endthestart/codex-dispatch.git ~/codex-dispatch
+git clone https://github.com/endthestart/dispatch.git ~/dispatch
 opencode models
-python3 ~/codex-dispatch/platforms/opencode/install.py "$PWD" \
+python3 ~/dispatch/platforms/opencode/install.py "$PWD" \
   --model anthropic/claude-haiku-4-5 \
   --model anthropic/claude-sonnet-4-6
 opencode debug agents --standalone
@@ -81,7 +81,7 @@ opencode run --standalone --agent dispatch "Plan a CSV export. Wait for my appro
 
 For an ongoing conversation open OpenCode in your project, select the **dispatch** primary agent and describe your task. The installer writes self-contained Markdown files in `.opencode/agents/`. It leaves the default agent unchanged. The manager and verifier deny built-in shell and editing actions. The verifier uses your first worker model. Check your own permissions for custom tools. Keep background sessions available for follow-ups. A single configured worker can receive corrections but cannot escalate.
 
-To update, pull the repository and rerun the installer with the desired model list. It replaces files carrying its ownership marker and removes obsolete managed workers. Back up any local customizations. To uninstall, run `python3 ~/codex-dispatch/platforms/opencode/install.py "$PWD" --remove`.
+To update, pull the repository and rerun the installer with the desired model list. It replaces files carrying its ownership marker and removes obsolete managed workers. Back up any local customizations. To uninstall, run `python3 ~/dispatch/platforms/opencode/install.py "$PWD" --remove`.
 
 This integration uses [OpenCode v2 agents](https://opencode.ai/docs/agents/) and [v2 permission rules](https://opencode.ai/docs/permissions/).
 
@@ -90,7 +90,7 @@ This integration uses [OpenCode v2 agents](https://opencode.ai/docs/agents/) and
 Install the [Pi package](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/packages.md) and choose your available provider/model IDs. The example uses a shell environment variable scoped to this launch.
 
 ```sh
-pi install git:github.com/endthestart/codex-dispatch
+pi install git:github.com/endthestart/dispatch
 pi list
 pi --list-models
 DISPATCH_MODELS=anthropic/claude-haiku-4-5,anthropic/claude-sonnet-4-6 pi
@@ -102,4 +102,4 @@ While active, the manager may call only `dispatch_delegate`. Each new assignment
 
 Wait for workers to finish before sending **Dispatch off** alone. Mode and worker IDs are session-local. Dispatch removes temporary transcripts on normal shutdown or deactivation. A crash can leave files under the system temporary directory. Restarted chats need a new activation and a fresh inspection of partial changes.
 
-To update, run `pi update git:github.com/endthestart/codex-dispatch`. To uninstall, run `pi remove git:github.com/endthestart/codex-dispatch`.
+To update, run `pi update git:github.com/endthestart/dispatch`. To uninstall, run `pi remove git:github.com/endthestart/dispatch`.

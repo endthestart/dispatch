@@ -11,7 +11,7 @@ Use your coding assistant as a project manager. You approve the plan, workers im
 | [OpenCode v2](INSTALL.md#opencode-v2) | Select **dispatch** | Model IDs supplied at installation |
 | [Pi](INSTALL.md#pi) | Begin a prompt with **Dispatch on.** | Set `DISPATCH_MODELS` or use the current model |
 
-Each integration runs independently. You need only your chosen assistant and its configured model access. No shared server or other coding CLI is required. The GitHub repository keeps its original name so existing Codex installations keep working.
+Each integration runs independently. You need only your chosen assistant and its configured model access. No shared server or other coding CLI is required.
 
 ## Try a task
 
@@ -23,7 +23,7 @@ Review the plan and say “Approved, proceed” or revise the scope. You can ask
 
 ![Dispatch workflow showing owner approval, implementation, independent verification, and the manager’s choice to accept, correct, escalate or report a blocker](docs/dispatch.png)
 
-[Download the interactive workflow](https://github.com/endthestart/codex-dispatch/raw/refs/heads/main/docs/dispatch.html) and open it in a browser. Select **Correction** to follow a fix by the same worker or **Escalation** to follow a handoff to a fresh worker. Both paths return to independent verification.
+[Download the interactive workflow](https://github.com/endthestart/dispatch/raw/refs/heads/main/docs/dispatch.html) and open it in a browser. Select **Correction** to follow a fix by the same worker or **Escalation** to follow a handoff to a fresh worker. Both paths return to independent verification.
 
 The diagram follows the [manager instructions](workflow/manager.md). Its [Archify source](docs/dispatch.workflow.json) and [viewer license](docs/ARCHIFY-LICENSE.txt) are included.
 
