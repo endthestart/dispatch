@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3 -I \"$PLUGIN_ROOT/hooks/manager.py\"" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch|Edit|Write)$",
+        "hooks": [
+          { "type": "command", "command": "python3 -I \"$PLUGIN_ROOT/hooks/manager.py\"" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "dispatch",
+  "version": "1.0.0",
+  "description": "Run a Codex project with an owner, a manager and delegated workers.",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Dispatch",
+    "shortDescription": "Delegate implementation and review every result",
+    "longDescription": "Stay in charge of the plan. Your chat agent manages workers, checks their changes, requests corrections and escalates stuck tasks.",
+    "developerName": "Dispatch Local",
+    "category": "Productivity",
+    "brandColor": "#146C64",
+    "defaultPrompt": [
+      "Dispatch on. Use Dispatch Manager to plan this project and delegate work to subagents.",
+      "Use Dispatch Manager to review the current changes with a read-only subagent."
+    ]
+  },
+  "skills": "./skills/"
+}

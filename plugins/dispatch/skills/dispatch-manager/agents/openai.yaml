@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dispatch Manager"
+  short_description: "Plan, delegate to workers, review and escalate"
+  default_prompt: "Use $dispatch-manager to plan this task, delegate implementation to subagents and review their work."
