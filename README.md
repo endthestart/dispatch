@@ -2,22 +2,24 @@
 
 Use your coding assistant as a project manager. You approve the plan, workers implement it in clean sessions, and a separate verifier examines the result. The manager reviews the evidence, requests corrections and escalates unresolved work.
 
-## Choose your assistant
+## Choose your harness
 
-| Install | Start | Worker order |
+Install Dispatch in the coding assistant you already use. Each integration runs independently with its own model access. There is no shared server or dependency on another coding assistant.
+
+| Setup | Choose the manager | Choose the workers |
 | --- | --- | --- |
-| [Codex](INSTALL.md#codex) | Dispatch Manager skill or **Dispatch on** with trusted hooks | Terra → Sol → Astra → Astra Extra High |
-| [Claude Code](INSTALL.md#claude-code) | `claude --agent dispatch:manager` | Haiku → Sonnet → Opus |
-| [OpenCode v2](INSTALL.md#opencode-v2) | Select **dispatch** | Model IDs supplied at installation |
-| [Pi](INSTALL.md#pi) | Begin a prompt with **Dispatch on.** | Set `DISPATCH_MODELS` or use the current model |
+| [Codex](INSTALL.md#codex) | Select the chat model and effort. Use the Dispatch Manager skill or **Dispatch on.** with trusted hooks. | Request a profile or an ordered list of models and efforts in chat. |
+| [Claude Code](INSTALL.md#claude-code) | Run `claude --agent dispatch:manager --model opus` or choose another manager model. | Approve a profile or a subset of the Haiku, Sonnet and Opus agents. |
+| [OpenCode v2](INSTALL.md#opencode-v2) | Select the **dispatch** primary agent and a session model. | Repeat `--model` in escalation order when installing into the project. |
+| [Pi](INSTALL.md#pi) | Launch with `pi --model provider/model` and start a prompt with **Dispatch on.** | Set `DISPATCH_MODELS` for the session. Without it, only the current model can be proposed. |
 
-Each integration runs independently. You need only your chosen assistant and its configured model access. No shared server or other coding CLI is required.
+The manager stays on your selected model. An escalation changes who works on **one task**. For example, Astra Extra High can review a project while Terra High writes the code. In Claude Code, Opus can manage while Haiku implements.
 
 ## Try a task
 
-After starting the manager, give it a goal and a check you can observe.
+After activating the manager, try this prompt in any harness.
 
-> Add CSV export for filtered invoices. Always include the header, even with zero matches. Show me the plan, worker choices and tests before implementation.
+> Add CSV export for filtered invoices. Always include the header, even with zero matches. Start each task at the first approved step. Show me the tasks, starting models, escalation order, verifier and tests. Wait for approval before making changes.
 
 Review the plan and say “Approved, proceed” or revise the scope. You can ask for status, pause, cancel or request a revised plan. Model access and usage charges follow your assistant's settings.
 
@@ -31,15 +33,25 @@ The diagram follows the [manager instructions](workflow/manager.md). Its [Archif
 
 The manager breaks work into independently testable tasks. New workers get a concise brief in a fresh context when supported. Corrections go back to the same worker. Escalations start a fresh worker with the verified partial work, failing checks and previous fixes.
 
-| Codex profile | Worker order |
-| --- | --- |
-| Economy (default) | Terra High → Sol High → Astra High → Astra Extra High |
-| Balanced | Sol High → Astra High → Astra Extra High |
-| Quality | Astra High → Astra Extra High |
+### Pick the allowed steps
 
-**Lowest first** starts each new task at the first available approved step. An escalation on one task never raises the starting model for the next. For a shorter ladder, say “Use only Terra High, Sol High and Astra High, in that order.”
+Codex and Claude Code have named profiles. Read each route from left to right. You can request a shorter route, such as “Use Haiku, then Sonnet. Stop before Opus.”
 
-**Adaptive** is opt-in. Say “Use adaptive routing with Economy. Explain each higher start in the plan.” The manager narrows the task first. A cross-service race condition might warrant an Astra investigation while a routine test fixture still starts on Terra. You can change any proposed start before approval. Extra High stays in reserve unless explicitly requested.
+| Profile | Codex | Claude Code |
+| --- | --- | --- |
+| Economy | Terra High → Sol High → Astra High → Astra Extra High | Haiku → Sonnet → Opus |
+| Balanced | Sol High → Astra High → Astra Extra High | Sonnet → Opus |
+| Quality | Astra High → Astra Extra High | Opus only |
+
+In Codex the last step raises reasoning effort on the same Astra model. In Claude Code the names are aliases. Check which models your configuration resolves them to.
+
+OpenCode and Pi use the exact provider IDs you supply. To start with Haiku and escalate to Opus, for example, give the [OpenCode installer](INSTALL.md#opencode-v2) two `--model` arguments or set [Pi’s worker list](INSTALL.md#pi) to `anthropic/claude-haiku-4-5,anthropic/claude-opus-4-6`. Substitute IDs available to your account. With one approved step, workers can make corrections but cannot escalate.
+
+### Pick where each task starts
+
+**Lowest first** is the default across all four harnesses. Each task starts at the first available approved step, even if the previous task escalated. Put the model you want to use most often first. Dispatch follows your order and does not look up prices.
+
+**Adaptive** is opt-in. Say “Use adaptive routing. Explain each higher start in the plan.” The manager tries to narrow the task first. Investigating a race condition across services might justify a stronger model while writing the regression fixture still starts at the first step. You can change any proposed start before approval.
 
 ## How the manager handles failures
 
@@ -52,7 +64,16 @@ The manager breaks work into independently testable tasks. New workers get a con
 | The same defect remains or the worker is stuck | Escalate to the next approved step. Fix an incorrect brief before escalating. |
 | Access, a prerequisite or an owner decision is missing | Report the blocker and the smallest decision needed. |
 
-The default limit is **three corrections across a task**, with at most two per model and effort setting. Each correction counts when assigned. Resuming an interrupted correction spends a retry only. After three corrections the manager can still make one initial assignment at each remaining approved step. Codex Economy therefore allows at most seven implementation assignments plus up to three interruption retries per task. Verification is separate. A failed check never becomes a pass because a limit was reached.
+The default limit is **three corrections across a task**, with at most two per step. Each correction counts when assigned. Resuming an interrupted correction spends a retry only. After three corrections the manager can still make one initial assignment at each remaining approved step.
+
+| Available steps from the starting point | Example | Maximum implementation assignments |
+| --- | --- | --- |
+| 1 | Claude Code Quality or Pi with one model | 1 initial + 2 corrections = 3 |
+| 2 | OpenCode or Pi with two configured models | 2 initial + 3 corrections = 5 |
+| 3 | Claude Code Economy or Codex Balanced | 3 initial + 3 corrections = 6 |
+| 4 | Codex Economy | 4 initial + 3 corrections = 7 |
+
+These are ceilings. A repeated defect can trigger escalation after one correction. Verification and up to three interruption retries are separate. A failed check never becomes a pass because a limit was reached.
 
 The manager tracks these counts in the chat. The plugin has no durable scheduler, enforced time limit or hard spending cap. Each host applies its own tool restrictions. Actual routing depends on the host and model access.
 
