@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch · Delegating a CSV export</title>
+<!-- Render at 600 × 750 or 900 × 650 CSS pixels at 2x. No external assets. -->
+<style>
+* { box-sizing: border-box }
+:root {
+  --ink: #f4f8fc; --muted: #c1cfdf; --teal: #66f1cd; --gold: #ffd28a;
+  --violet: #c6b5ff; --line: #74c7c3; --bg: #091423;
+}
+body {
+  margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; color: var(--ink);
+  background: var(--bg);
+}
+main {
+  width: 600px; height: 750px; margin: auto; padding: 23px 30px;
+  background: radial-gradient(ellipse at 85% 0%, #12423f66, transparent 54%),
+              radial-gradient(#a6d7ff13 0.8px, transparent 1px) 0 0 / 16px 16px, var(--bg);
+}
+header, footer, .stage, .brand, .decision { display:flex; align-items:center }
+header, footer { justify-content:space-between }
+.brand { font-size:23px; font-weight:700; gap:9px; letter-spacing:-.7px }
+svg { display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.brand svg { color:var(--teal); width:28px; height:28px }
+.repo { color:var(--muted); font:14px Menlo, monospace; letter-spacing:-.35px }
+h1, h2, p { margin:0 }
+h1 { font-size:36px; line-height:1.08; letter-spacing:-1.35px; margin:19px 0 21px }
+h1 span { color:var(--teal); display:block }
+.stage, .job, .decision {
+  background:#102e34; border:1.5px solid #368a7e; border-radius:13px;
+}
+.stage { gap:16px; height:72px; padding:0 20px }
+.stage svg { color:var(--teal); width:31px; height:31px; flex:none }
+h2 { font-size:21px; line-height:1.22; letter-spacing:-.4px }
+p { color:var(--muted); font-size:17px; line-height:1.3; margin-top:3px }
+.branch { position:relative; height:33px; width:100%; color:var(--line) }
+.branch svg { width:100%; height:100%; stroke-width:1.7 }
+.jobs, .outcomes { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; text-align:center }
+.job { background:#292725; border-color:#927044; height:76px; display:grid; align-content:center; gap:6px }
+.job small { font: bold 13px Menlo,monospace; letter-spacing:1px; color:var(--gold) }
+.job strong { font-size:20px; letter-spacing:-.5px }
+.verifier { background:#211f39; border-color:#7763ac }
+.verifier svg { color:var(--violet) }
+.down { width:18px; height:26px; color:var(--line); margin:auto }
+.decision { flex-direction:column; justify-content:center; height:123px; gap:13px }
+.outcomes { width:100%; gap:0 }
+.outcomes div + div { border-left:1px solid #396364 }
+.outcomes b { font-size:19px; color:var(--teal) }
+.outcomes div:nth-child(2) b { color:var(--gold) }
+.outcomes div:last-child b { color:var(--violet) }
+.outcomes p { margin-top:2px; font-size:16px }
+.notes { margin:13px 0 12px }
+.notes p { font-size:16px; line-height:1.35 }
+.notes b { color:var(--ink) }
+footer { border-top:1px solid #324354; padding-top:12px; font-size:15px; font-weight:600; color:var(--muted) }
+footer i { width:4px; height:4px; background:var(--teal); border-radius:50% }
+@media (min-width: 900px) {
+  main { width:900px; height:650px; padding:24px 34px }
+  h1 { margin:15px 0 21px; font-size:31px; letter-spacing:-1px }
+  h1 span { display:inline }
+  .stage { justify-content:center; height:66px }
+  .stage div { display:flex; align-items:baseline; gap:15px }
+  .stage p { margin:0; font-size:18px }
+  .job { height:69px }
+  .job strong { font-size:22px }
+  .decision { height:111px; gap:10px }
+  .notes { display:grid; grid-template-columns:1fr 1fr 1fr; margin:12px 0; gap:12px; text-align:center }
+  .notes p { font-size:15px; line-height:1.25 }
+  .notes b { display:block; margin-bottom:2px }
+  footer { font-size:16px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M14 7v10M4 17v-4q0-2 2-2h16q2 0 2 2v4"/>
+        <rect x="10" y="1" width="8" height="6" rx="2" fill="currentColor"/>
+        <path d="M1 18h6v7H1zM11 18h6v7h-6zM21 18h6v7h-6z"/>
+      </svg>
+      Dispatch
+    </div>
+    <div class="repo">github.com/endthestart/dispatch</div>
+  </header>
+  <h1>Plan with a stronger model. <span>Start with lower-cost workers.</span></h1>
+
+  <section class="stage">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="4" y="5" width="24" height="22" rx="4"/>
+      <path d="M4 12h24M13 12v15M18 20l2 2 4-5"/>
+    </svg>
+    <div><h2>You and the manager</h2><p>Agree on the CSV export design, tasks and tests.</p></div>
+  </section>
+
+  <div class="branch" aria-hidden="true">
+    <svg viewBox="0 0 540 33" preserveAspectRatio="none">
+      <path d="M270 0v30M86 30V21q0-7 7-7h354q7 0 7 7v9"/>
+      <path d="M81 25l5 6 5-6M265 25l5 6 5-6M449 25l5 6 5-6"/>
+    </svg>
+  </div>
+  <section class="jobs" aria-label="Tasks in separate contexts">
+    <div class="job"><small>WORKER 01</small><strong>CSV writer</strong></div>
+    <div class="job"><small>WORKER 02</small><strong>Export button</strong></div>
+    <div class="job"><small>WORKER 03</small><strong>User guide</strong></div>
+  </section>
+  <div class="branch" aria-hidden="true">
+    <svg viewBox="0 0 540 33" preserveAspectRatio="none">
+      <path d="M86 0v9q0 7 7 7h354q7 0 7-7V0M270 0v30M265 25l5 6 5-6"/>
+    </svg>
+  </div>
+
+  <section class="stage verifier">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="13.5" cy="13.5" r="10.5"/><path d="M21 21l8 8M9 14l3 3 6-7"/>
+    </svg>
+    <div><h2>Independent verifier</h2><p>Checks each worker’s changes against the plan.</p></div>
+  </section>
+  <svg class="down" viewBox="0 0 18 26" aria-hidden="true"><path d="M9 0v23m-5-5 5 6 5-6"/></svg>
+  <section class="decision">
+    <h2>The manager reviews the evidence</h2>
+    <div class="outcomes">
+      <div><b>Accept</b><p>Next task or finish</p></div>
+      <div><b>Correct</b><p>Same worker</p></div>
+      <div><b>Escalate</b><p>Stronger worker</p></div>
+    </div>
+  </section>
+
+  <div class="notes">
+    <p><b>Fresh context per task.</b> Parallel work where supported.</p>
+    <p><b>Recheck every fix.</b> Escalate if the same issue persists.</p>
+    <p><b>Default limits per task.</b> 3 corrections, 3 interruption retries.</p>
+  </div>
+  <footer>Codex <i></i> Claude Code <i></i> OpenCode <i></i> Pi</footer>
+</main>
+</body>
+</html>

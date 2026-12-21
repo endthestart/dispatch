@@ -14,7 +14,19 @@
           "approvalgate",
           "assign"
         ],
-        "note": "Start each task at the lowest approved step. With adaptive routing, explain any higher start in the plan."
+        "note": "Agree on architecture, checks and model order. Start at the first approved step unless the owner opts into adaptive routing."
+      },
+      {
+        "id": "parallel",
+        "label": "Delegation",
+        "focus": [
+          "assign",
+          "implement",
+          "verify",
+          "review",
+          "accept"
+        ],
+        "note": "Give each task a fresh context. Run independent tasks in parallel only when the harness supports it and the workers own separate files."
       },
       {
         "id": "repair",
@@ -45,8 +57,7 @@
         "label": "Retry",
         "focus": [
           "implement",
-          "verify",
-          "review",
+          "resume",
           "blocked"
         ],
         "note": "Inspect partial work. Retry a transient interruption at the same step up to three times per task. Stop for missing access."
@@ -102,7 +113,8 @@
     "implement",
     "verify",
     "review",
-    "accept"
+    "accept",
+    "complete"
   ],
   "nodes": [
     {
@@ -110,8 +122,8 @@
       "lane": "manager",
       "col": 0,
       "type": "backend",
-      "label": "Plan from brief",
-      "sublabel": "Small testable tasks",
+      "label": "Plan the work",
+      "sublabel": "Architecture and tasks",
       "width": 154
     },
     {
@@ -128,8 +140,8 @@
       "lane": "manager",
       "col": 1,
       "type": "backend",
-      "label": "Assign task",
-      "sublabel": "Clean context",
+      "label": "Assign tasks",
+      "sublabel": "Lowest approved step",
       "width": 154
     },
     {
@@ -137,8 +149,8 @@
       "lane": "worker",
       "col": 1,
       "type": "messagebus",
-      "label": "Implement",
-      "sublabel": "Edit and test",
+      "label": "Code and test",
+      "sublabel": "Fresh task context",
       "width": 154
     },
     {
@@ -173,8 +185,8 @@
       "lane": "manager",
       "col": 2,
       "type": "backend",
-      "label": "Choose next step",
-      "sublabel": "Check progress",
+      "label": "Check limits",
+      "sublabel": "Progress and attempts",
       "width": 162
     },
     {
@@ -183,17 +195,35 @@
       "col": 5,
       "type": "backend",
       "label": "Accept task",
-      "sublabel": "Report results",
+      "sublabel": "Check dependencies",
       "width": 154
     },
     {
       "id": "blocked",
       "lane": "owner",
-      "col": 4,
+      "col": 3,
       "type": "security",
-      "label": "Blocked",
-      "sublabel": "Resolve prerequisite",
+      "label": "Resolve blocker",
+      "sublabel": "Access or no steps left",
       "width": 170
+    },
+    {
+      "id": "resume",
+      "lane": "worker",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Inspect state",
+      "sublabel": "Confirm work stopped",
+      "width": 154
+    },
+    {
+      "id": "complete",
+      "lane": "owner",
+      "col": 5,
+      "type": "frontend",
+      "label": "Get results",
+      "sublabel": "All checks passed",
+      "width": 154
     }
   ],
   "edges": [
@@ -264,15 +294,45 @@
       "label": "No route or access",
       "role": "error",
       "variant": "security"
+    },
+    {
+      "from": "implement",
+      "to": "resume",
+      "label": "Interrupted",
+      "role": "branch"
+    },
+    {
+      "from": "resume",
+      "to": "implement",
+      "label": "Retry",
+      "role": "return",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "top"
+    },
+    {
+      "from": "accept",
+      "to": "assign",
+      "label": "Next task",
+      "role": "return",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "top"
+    },
+    {
+      "from": "accept",
+      "to": "complete",
+      "label": "All tasks",
+      "variant": "emphasis"
     }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "Lowest first",
+      "title": "One brief per task",
       "items": [
-        "Use the first approved worker model.",
-        "Adaptive starts are opt-in."
+        "Use the lowest approved step first.",
+        "Parallelize independent tasks where supported."
       ]
     },
     {
@@ -288,7 +348,7 @@
       "title": "Interruption retries",
       "items": [
         "Inspect partial work first.",
-        "Three per task. Keep the same model."
+        "Up to three per task at the same step."
       ]
     }
   ]

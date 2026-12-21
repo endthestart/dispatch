@@ -2,6 +2,12 @@
 
 Use your coding assistant as a project manager. You approve the plan, workers implement it in clean sessions, and a separate verifier examines the result. The manager reviews the evidence, requests corrections and escalates unresolved work.
 
+![Dispatch example. You and the manager agree on a CSV export design. Separate workers implement the writer, button and guide. An independent verifier checks each result. The manager accepts it, requests a correction or escalates.](docs/dispatch.png)
+
+[Download the interactive workflow](https://github.com/endthestart/dispatch/raw/refs/heads/main/docs/dispatch.html) · [Download the portrait graphic](https://raw.githubusercontent.com/endthestart/dispatch/main/docs/dispatch-linkedin.png)
+
+The example assumes the tasks have separate files and an agreed interface. Dispatch uses one writer by default. Independent tasks can run in parallel where supported. Pi runs one child at a time.
+
 ## Choose your harness
 
 Install Dispatch in the coding assistant you already use. Each integration runs independently with its own model access. There is no shared server or dependency on another coding assistant.
@@ -23,11 +29,9 @@ After activating the manager, try this prompt in any harness.
 
 Review the plan and say “Approved, proceed” or revise the scope. You can ask for status, pause, cancel or request a revised plan. Model access and usage charges follow your assistant's settings.
 
-![Dispatch workflow showing owner approval, implementation, independent verification, and the manager’s choice to accept, correct, escalate or report a blocker](docs/dispatch.png)
+For example, if an empty export loses its header, the manager sends that failing case back to the CSV writer. The verifier checks the fix. If the same defect remains, the manager hands the evidence to a fresh worker at the next approved step. The button and guide keep their own model choices.
 
-[Download the interactive workflow](https://github.com/endthestart/dispatch/raw/refs/heads/main/docs/dispatch.html) and open it in a browser. Select **Correction** to follow a fix by the same worker or **Escalation** to follow a handoff to a fresh worker. Both paths return to independent verification.
-
-The diagram follows the [manager instructions](workflow/manager.md). Its [Archify source](docs/dispatch.workflow.json) and [viewer license](docs/ARCHIFY-LICENSE.txt) are included.
+Open the downloaded workflow in a browser. Select **Correction** or **Escalation** to trace those paths. **Retry** covers an interruption before the worker returns a usable result.
 
 ## Choose a worker strategy
 
@@ -78,6 +82,8 @@ These are ceilings. A repeated defect can trigger escalation after one correctio
 The manager tracks these counts in the chat. The plugin has no durable scheduler, enforced time limit or hard spending cap. Each host applies its own tool restrictions. Actual routing depends on the host and model access.
 
 ## Development and tests
+
+The [interactive Archify workflow](docs/dispatch.workflow.json) follows the manager instructions. The [viewer license](docs/ARCHIFY-LICENSE.txt) is included. Both static graphics use [one standalone HTML source](docs/dispatch-overview.html). Capture it at 2× pixel density with a 900 × 650 viewport for the README or 600 × 750 for the portrait version.
 
 [workflow/manager.md](workflow/manager.md) defines the common behavior. Host routing and role instructions live alongside it. Run `python3 scripts/build.py` after editing them. Commit the generated files too so each integration ships with its own complete prompts. No build step runs during normal use.
 
